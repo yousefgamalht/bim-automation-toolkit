@@ -1,0 +1,86 @@
+{
+  "Uuid": "0e1ffe99-c32f-4090-9cb5-2c40179a2428",
+  "IsCustomNode": false,
+  "Description": null,
+  "Name": "Import Views",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "NodeType": "PythonScriptNode",
+      "Code": "import clr, json, os, sys\r\n\r\n# === Revit references ===\r\nclr.AddReference(\"RevitServices\")\r\nclr.AddReference(\"RevitAPI\")\r\n\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom RevitServices.Transactions import TransactionManager\r\nfrom Autodesk.Revit.DB import *\r\n\r\n# === Windows Forms (for file dialog) ===\r\nsys.path.append(r\"C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\System.Windows.Forms\\v4.0_4.0.0.0__b77a5c561934e089\")\r\nclr.AddReference(\"System.Windows.Forms\")\r\nimport System.Windows.Forms as forms\r\n\r\n# === Get current document ===\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\n\r\n# === Ask user for JSON file ===\r\ndialog = forms.OpenFileDialog()\r\ndialog.Title = \"Select exported views file\"\r\ndialog.Filter = \"JSON Files (*.json)|*.json\"\r\nif dialog.ShowDialog() == forms.DialogResult.OK:\r\n    import_path = dialog.FileName\r\nelse:\r\n    raise Exception(\"Import cancelled\")\r\n\r\n# === Read JSON data ===\r\nwith open(import_path, \"r\") as f:\r\n    views_data = json.load(f)\r\n\r\n# === Helper: find ViewFamilyType by ViewType ===\r\ndef get_view_family_type(doc, view_type):\r\n    vfts = FilteredElementCollector(doc).OfClass(ViewFamilyType).ToElements()\r\n    mapping = {\r\n        \"FloorPlan\": ViewFamily.FloorPlan,\r\n        \"CeilingPlan\": ViewFamily.CeilingPlan,\r\n        \"Section\": ViewFamily.Section,\r\n        \"Elevation\": ViewFamily.Elevation,\r\n        \"ThreeD\": ViewFamily.ThreeDimensional,\r\n        \"DraftingView\": ViewFamily.Drafting,\r\n        \"Detail\": ViewFamily.Detail,\r\n        \"AreaPlan\": ViewFamily.AreaPlan\r\n    }\r\n    fam = mapping.get(view_type, ViewFamily.Drafting)\r\n    for vft in vfts:\r\n        if vft.ViewFamily == fam:\r\n            return vft\r\n    return None\r\n\r\n# === Helper: get template element by name ===\r\ndef get_template_by_name(doc, name):\r\n    if not name:\r\n        return None\r\n    templates = FilteredElementCollector(doc).OfClass(View).ToElements()\r\n    for t in templates:\r\n        try:\r\n            if t.IsTemplate and t.Name == name:\r\n                return t\r\n        except:\r\n            pass\r\n    return None\r\n\r\n# === Collect existing views (name + type) ===\r\nexisting_views = []\r\ncollector = FilteredElementCollector(doc).OfClass(View)\r\nfor v in collector:\r\n    try:\r\n        vt = str(v.ViewType).replace(\"ViewType.\", \"\")\r\n        key = v.Name + \"_\" + vt\r\n        existing_views.append(key)\r\n    except:\r\n        pass\r\n\r\n# === Create corresponding views ===\r\nTransactionManager.Instance.EnsureInTransaction(doc)\r\ncreated = []\r\nskipped = []\r\n\r\nfor v in views_data:\r\n    try:\r\n        name = v[\"Name\"]\r\n        vtype = v[\"Type\"].replace(\"ViewType.\", \"\")\r\n        template_name = v.get(\"ViewTemplate\", None)\r\n\r\n        key = name + \"_\" + vtype\r\n        if key in existing_views:\r\n            skipped.append(name + \" (\" + vtype + \") - already exists\")\r\n            continue\r\n\r\n        vft = get_view_family_type(doc, vtype)\r\n        if not vft:\r\n            skipped.append(name + \" (\" + vtype + \") - invalid type\")\r\n            continue\r\n\r\n        # === Create new view ===\r\n        if vtype in [\"FloorPlan\", \"CeilingPlan\", \"AreaPlan\"]:\r\n            lvl = FilteredElementCollector(doc).OfClass(Level).FirstElement()\r\n            if lvl:\r\n                new_view = ViewPlan.Create(doc, vft.Id, lvl.Id)\r\n            else:\r\n                skipped.append(name + \" (\" + vtype + \") - no level found\")\r\n                continue\r\n        elif vtype in [\"Section\", \"Elevation\"]:\r\n            bbox = BoundingBoxXYZ()\r\n            bbox.Min = XYZ(0, 0, 0)\r\n            bbox.Max = XYZ(10, 10, 10)\r\n            new_view = ViewSection.CreateSection(doc, vft.Id, bbox)\r\n        elif vtype == \"ThreeD\":\r\n            new_view = View3D.CreateIsometric(doc, vft.Id)\r\n        else:\r\n            new_view = ViewDrafting.Create(doc, vft.Id)\r\n\r\n        new_view.Name = name\r\n\r\n        # === Apply template if it exists ===\r\n        template = get_template_by_name(doc, template_name)\r\n        if template:\r\n            new_view.ViewTemplateId = template.Id\r\n\r\n        created.append(name + \" (\" + vtype + \")\")\r\n        existing_views.append(key)\r\n\r\n    except Exception as e:\r\n        skipped.append(name + \" (error: \" + str(e) + \")\")\r\n        pass\r\n\r\nTransactionManager.Instance.TransactionTaskDone()\r\n\r\nOUT = (\r\n    \"✅ Created {} new views\\n⚠️ Skipped {} views\".format(len(created), len(skipped))\r\n)\r\n",
+      "VariableInputPorts": true,
+      "Id": "199feaddc90143118b44086d18f95f0e",
+      "Inputs": [
+        {
+          "Id": "82652625d040499baa036632dd2cc2a7",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "ced0fb9d6e35405ea1bed4975734c9c8",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded IronPython script."
+    }
+  ],
+  "Connectors": [],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "2.5.0.7460",
+      "RunType": "Automatic",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "NodeViews": [
+      {
+        "ShowGeometry": true,
+        "Name": "Python Script",
+        "Id": "199feaddc90143118b44086d18f95f0e",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 754.5,
+        "Y": 394.0
+      }
+    ],
+    "Annotations": [],
+    "X": -1255.8852617767129,
+    "Y": -548.94465903481182,
+    "Zoom": 1.9321962254315981
+  }
+}

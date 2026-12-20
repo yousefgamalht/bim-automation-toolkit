@@ -1,0 +1,273 @@
+{
+  "Uuid": "704cf099-1e29-4c7e-a0c3-ba0f08b20877",
+  "IsCustomNode": false,
+  "Description": "",
+  "Name": "3D View Orientation",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [
+    {
+      "Id": "04d38ddf07564e84a951434a1b763bb8",
+      "Name": "Azimuth",
+      "Type": "number",
+      "Type2": "number",
+      "Value": "45",
+      "NumberType": "Double",
+      "Description": "Creates a number",
+      "SelectedIndex": 0
+    },
+    {
+      "Id": "d0971d3d9d02421a9d52124da4b72b38",
+      "Name": "Elevation",
+      "Type": "number",
+      "Type2": "number",
+      "Value": "35",
+      "NumberType": "Double",
+      "Description": "Creates a number",
+      "SelectedIndex": 0
+    },
+    {
+      "Id": "f21efefca59543fb96eae9c01fec4889",
+      "Name": "Roll",
+      "Type": "number",
+      "Type2": "number",
+      "Value": "0",
+      "NumberType": "Double",
+      "Description": "Creates a number",
+      "SelectedIndex": 0
+    }
+  ],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "CoreNodeModels.Input.DoubleInput, CoreNodeModels",
+      "NumberType": "Double",
+      "Id": "04d38ddf07564e84a951434a1b763bb8",
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "fbaf075918c14fb9b9e5db6ac64b3bcd",
+          "Name": "",
+          "Description": "Double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Creates a number",
+      "InputValue": 45.0
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.DoubleInput, CoreNodeModels",
+      "NumberType": "Double",
+      "Id": "d0971d3d9d02421a9d52124da4b72b38",
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "74eff3dc8f2b4e33a4c6a13a2065faa3",
+          "Name": "",
+          "Description": "Double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Creates a number",
+      "InputValue": 35.0
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.DoubleInput, CoreNodeModels",
+      "NumberType": "Double",
+      "Id": "f21efefca59543fb96eae9c01fec4889",
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "adefa32ca9ef4b6d9699018c9523fdf0",
+          "Name": "",
+          "Description": "Double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Creates a number",
+      "InputValue": 0.0
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import clr\r\nimport math\r\n\r\nclr.AddReference(\"RevitAPI\")\r\nfrom Autodesk.Revit.DB import XYZ, View3D, ViewOrientation3D\r\n\r\nclr.AddReference(\"RevitServices\")\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom RevitServices.Transactions import TransactionManager\r\n\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\nview = doc.ActiveView\r\n\r\nazimuth = float(IN[0])\r\nelevation = float(IN[1])\r\nroll = float(IN[2])\r\n\r\naz = math.radians(azimuth)\r\nel = math.radians(elevation)\r\nro = math.radians(roll)\r\n\r\n# Forward direction\r\nforward = XYZ(\r\n    math.cos(el) * math.cos(az),\r\n    math.cos(el) * math.sin(az),\r\n    -math.sin(el)\r\n).Normalize()\r\n\r\n# World Z\r\nworld_up = XYZ.BasisZ\r\n\r\n# Make Up perpendicular to Forward\r\ndot = world_up.DotProduct(forward)\r\n\r\nup = XYZ(\r\n    world_up.X - dot * forward.X,\r\n    world_up.Y - dot * forward.Y,\r\n    world_up.Z - dot * forward.Z\r\n).Normalize()\r\n\r\n# Apply Roll\r\nif abs(ro) > 1e-9:\r\n\r\n    cos_r = math.cos(ro)\r\n    sin_r = math.sin(ro)\r\n\r\n    cross = forward.CrossProduct(up)\r\n\r\n    up = XYZ(\r\n        up.X * cos_r + cross.X * sin_r,\r\n        up.Y * cos_r + cross.Y * sin_r,\r\n        up.Z * cos_r + cross.Z * sin_r\r\n    ).Normalize()\r\n\r\nif not isinstance(view, View3D):\r\n    OUT = \"ERROR: Active View is not a 3D View.\"\r\n\r\nelse:\r\n\r\n    # Eye position\r\n    eye = XYZ(0, 0, 0)\r\n\r\n    orientation = ViewOrientation3D(\r\n        eye,\r\n        up,\r\n        forward\r\n    )\r\n\r\n    TransactionManager.Instance.EnsureInTransaction(doc)\r\n\r\n    view.SetOrientation(orientation)\r\n\r\n    TransactionManager.Instance.TransactionTaskDone()\r\n\r\n    OUT = \"Orientation applied\"",
+      "Engine": "CPython3",
+      "EngineName": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "0498bc6e214c4758b787841425aee041",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "14736eb226cb40c99f198288f67e9239",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "6b95ff00a4844e2ea8cc39b0d4ff72c2",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "851a8bd02a6748a9a8825616fba87af1",
+          "Name": "IN[2]",
+          "Description": "Input #2",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "2cb0163351fa4c309ad687d198a85a0e",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "fbaf075918c14fb9b9e5db6ac64b3bcd",
+      "End": "14736eb226cb40c99f198288f67e9239",
+      "Id": "ec2a1f1ce83b412e8ecb77c31d2de343",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "74eff3dc8f2b4e33a4c6a13a2065faa3",
+      "End": "6b95ff00a4844e2ea8cc39b0d4ff72c2",
+      "Id": "123d1df7a27d475a8bc476c207823f87",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "adefa32ca9ef4b6d9699018c9523fdf0",
+      "End": "851a8bd02a6748a9a8825616fba87af1",
+      "Id": "eb281f70d0c249148bac80406fecc132",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [
+    {
+      "ExtensionGuid": "28992e1d-abb9-417f-8b1b-05e053bee670",
+      "Name": "Properties",
+      "Version": "2.18",
+      "Data": {}
+    },
+    {
+      "ExtensionGuid": "DFBD9CC0-DB40-457A-939E-8C8555555A9D",
+      "Name": "Generative Design",
+      "Version": "6.0",
+      "Data": {}
+    }
+  ],
+  "Author": "",
+  "Linting": {
+    "activeLinter": "None",
+    "activeLinterId": "7b75fb44-43fd-4631-a878-29f4d5d8399a",
+    "warningCount": 0,
+    "errorCount": 0
+  },
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "2.18.1.5096",
+      "RunType": "Automatic",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Id": "04d38ddf07564e84a951434a1b763bb8",
+        "Name": "Azimuth",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 417.5,
+        "Y": 323.0
+      },
+      {
+        "Id": "d0971d3d9d02421a9d52124da4b72b38",
+        "Name": "Elevation",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 414.5,
+        "Y": 464.0
+      },
+      {
+        "Id": "f21efefca59543fb96eae9c01fec4889",
+        "Name": "Roll",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 417.5,
+        "Y": 606.0
+      },
+      {
+        "Id": "0498bc6e214c4758b787841425aee041",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 778.5,
+        "Y": 415.0
+      }
+    ],
+    "Annotations": [],
+    "X": -112.629561486066,
+    "Y": -116.38038141909578,
+    "Zoom": 1.0606077223602073
+  }
+}

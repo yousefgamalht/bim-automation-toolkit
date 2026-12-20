@@ -1,0 +1,86 @@
+{
+  "Uuid": "757c0f6b-a3bc-463f-a7c9-6920e18155f9",
+  "IsCustomNode": false,
+  "Description": null,
+  "Name": "Export Views",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "NodeType": "PythonScriptNode",
+      "Code": "import clr, json, os, sys\r\n\r\n# === Revit references ===\r\nclr.AddReference(\"RevitServices\")\r\nclr.AddReference(\"RevitAPI\")\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom Autodesk.Revit.DB import *\r\n\r\n# === Windows Forms references (for dialog) ===\r\nsys.path.append(r\"C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\System.Windows.Forms\\v4.0_4.0.0.0__b77a5c561934e089\")\r\nclr.AddReference(\"System.Windows.Forms\")\r\nimport System.Windows.Forms as forms\r\n\r\n# === Get current document ===\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\n\r\n# === Ask user for export path ===\r\ndialog = forms.SaveFileDialog()\r\ndialog.Title = \"Select export location\"\r\ndialog.Filter = \"JSON Files (*.json)|*.json\"\r\nif dialog.ShowDialog() == forms.DialogResult.OK:\r\n    export_path = dialog.FileName\r\nelse:\r\n    raise Exception(\"Export cancelled\")\r\n\r\n# === Collect all non-template views ===\r\ncollector = FilteredElementCollector(doc).OfClass(View)\r\nviews = [v for v in collector if not v.IsTemplate]\r\n\r\ndata = []\r\nfor v in views:\r\n    try:\r\n        # Get the template name if exists\r\n        template_id = v.ViewTemplateId\r\n        if template_id != ElementId.InvalidElementId:\r\n            template = doc.GetElement(template_id)\r\n            template_name = template.Name\r\n        else:\r\n            template_name = None\r\n\r\n        data.append({\r\n            \"Name\": v.Name,\r\n            \"Type\": str(v.ViewType),\r\n            \"Id\": v.Id.IntegerValue,\r\n            \"ViewTemplate\": template_name\r\n        })\r\n    except Exception as e:\r\n        data.append({\r\n            \"Name\": v.Name if hasattr(v, 'Name') else 'Unknown',\r\n            \"Error\": str(e)\r\n        })\r\n\r\n# === Save to JSON ===\r\nwith open(export_path, \"w\") as f:\r\n    json.dump(data, f, indent=4)\r\n\r\nOUT = \"✅ Exported {} views to {}\".format(len(data), export_path)\r\n",
+      "VariableInputPorts": true,
+      "Id": "04f8f525a4f149609fec40379b2d1213",
+      "Inputs": [
+        {
+          "Id": "983ca7e91d8d41ea9e48354eb9d86177",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "d6528edde00a41698b85a6887f527529",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded IronPython script."
+    }
+  ],
+  "Connectors": [],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "2.5.0.7460",
+      "RunType": "Automatic",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "NodeViews": [
+      {
+        "ShowGeometry": true,
+        "Name": "Python Script",
+        "Id": "04f8f525a4f149609fec40379b2d1213",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 764.87537091988122,
+        "Y": 409.14243323442133
+      }
+    ],
+    "Annotations": [],
+    "X": 117.96749999999997,
+    "Y": 57.172500000000014,
+    "Zoom": 0.8425
+  }
+}

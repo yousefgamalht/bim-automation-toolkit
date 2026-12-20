@@ -1,0 +1,209 @@
+{
+  "Uuid": "aa3a8d3c-44f8-4fe0-b550-e9f0c1b314fd",
+  "IsCustomNode": false,
+  "Description": "",
+  "Name": "3D View Orientation Data",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import clr\r\nimport math\r\n\r\nclr.AddReference(\"RevitAPI\")\r\nfrom Autodesk.Revit.DB import View3D\r\n\r\nclr.AddReference(\"RevitServices\")\r\nfrom RevitServices.Persistence import DocumentManager\r\n\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\nuiapp = DocumentManager.Instance.CurrentUIApplication\r\nuidoc = uiapp.ActiveUIDocument\r\n\r\n# Get all UI views currently open\r\nui_views = uidoc.GetOpenUIViews()\r\n\r\nresult = []\r\n\r\nfor ui_view in ui_views:\r\n\r\n    view_id = ui_view.ViewId\r\n    view = doc.GetElement(view_id)\r\n\r\n    if isinstance(view, View3D):\r\n\r\n        orientation = view.GetOrientation()\r\n\r\n        eye = orientation.EyePosition\r\n        forward = orientation.ForwardDirection\r\n        up = orientation.UpDirection\r\n\r\n        fx = forward.X\r\n        fy = forward.Y\r\n        fz = forward.Z\r\n\r\n        ux = up.X\r\n        uy = up.Y\r\n        uz = up.Z\r\n\r\n        # Azimuth\r\n        azimuth = math.degrees(\r\n            math.atan2(fy, fx)\r\n        )\r\n\r\n        if azimuth < 0:\r\n            azimuth += 360\r\n\r\n        # Elevation\r\n        horizontal = math.sqrt(\r\n            fx * fx + fy * fy\r\n        )\r\n\r\n        elevation = math.degrees(\r\n            math.atan2(fz, horizontal)\r\n        )\r\n\r\n        result.append({\r\n            \"View\": view,\r\n            \"ViewName\": view.Name,\r\n            \"ViewId\": view.Id.IntegerValue,\r\n\r\n            \"EyePosition\": [\r\n                eye.X,\r\n                eye.Y,\r\n                eye.Z\r\n            ],\r\n\r\n            \"ForwardDirection\": [\r\n                fx,\r\n                fy,\r\n                fz\r\n            ],\r\n\r\n            \"UpDirection\": [\r\n                ux,\r\n                uy,\r\n                uz\r\n            ],\r\n\r\n            \"Azimuth\": azimuth,\r\n            \"Elevation\": elevation\r\n        })\r\n\r\nOUT = result",
+      "Engine": "CPython3",
+      "EngineName": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "ad5eddfa06aa45089f21453ce7f8310a",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "3a4dbc20588a4bf49e1f03be4880d307",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "f26280444f034d4ba22a0245d69142d7",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import clr\r\n\r\nclr.AddReference(\"RevitServices\")\r\nfrom RevitServices.Persistence import DocumentManager\r\n\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\n\r\nview = doc.ActiveView\r\n\r\nOUT = view",
+      "Engine": "CPython3",
+      "EngineName": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "d16a7a1a54f7442f91af391e667a9a35",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "186896c637b140e0b3ed5e56729d8839",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "939e2a17d8cc41ab8c57620da87036da",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 200.0,
+      "WatchHeight": 200.0,
+      "Id": "a503c60d84454d46ae850ba2a18bec8b",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "316a50251f554ffdb66c07b1e5c00e68",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "832758a5da1d44158fd6c5ddba74596f",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "f26280444f034d4ba22a0245d69142d7",
+      "End": "316a50251f554ffdb66c07b1e5c00e68",
+      "Id": "18359172b4904e3290e4baaa6d2bcd93",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "939e2a17d8cc41ab8c57620da87036da",
+      "End": "3a4dbc20588a4bf49e1f03be4880d307",
+      "Id": "4c236ce2616f41b9bf856628bf08ef25",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [
+    {
+      "ExtensionGuid": "28992e1d-abb9-417f-8b1b-05e053bee670",
+      "Name": "Properties",
+      "Version": "2.19",
+      "Data": {}
+    },
+    {
+      "ExtensionGuid": "DFBD9CC0-DB40-457A-939E-8C8555555A9D",
+      "Name": "Generative Design",
+      "Version": "6.1",
+      "Data": {}
+    }
+  ],
+  "Author": "",
+  "Linting": {
+    "activeLinter": "None",
+    "activeLinterId": "7b75fb44-43fd-4631-a878-29f4d5d8399a",
+    "warningCount": 0,
+    "errorCount": 0
+  },
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "2.19.3.6394",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Id": "ad5eddfa06aa45089f21453ce7f8310a",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 753.6261490087627,
+        "Y": 394.419552836595
+      },
+      {
+        "Id": "d16a7a1a54f7442f91af391e667a9a35",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 383.14275322023917,
+        "Y": 369.53608085317234
+      },
+      {
+        "Id": "a503c60d84454d46ae850ba2a18bec8b",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 1170.9428548344431,
+        "Y": 292.89616061512851
+      }
+    ],
+    "Annotations": [],
+    "X": -216.7859194745281,
+    "Y": -133.66829549908294,
+    "Zoom": 0.96023320580217952
+  }
+}

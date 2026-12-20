@@ -1,0 +1,167 @@
+{
+  "Uuid": "e1a43b3d-0200-40b9-8c98-992933dc0a07",
+  "IsCustomNode": false,
+  "Description": null,
+  "Name": "ungroup groups and delete it from Project Browser",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "DSRevitNodesUI.Categories, DSRevitNodesUI",
+      "SelectedIndex": 353,
+      "SelectedString": "OST_IOSModelGroups",
+      "NodeType": "ExtensionNode",
+      "Id": "c721914d2a5c425a8cad228ce1348c8c",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "56145b3d0fdf4ac1b45b04e08eb03aeb",
+          "Name": "Category",
+          "Description": "The selected Category.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "All built-in categories."
+    },
+    {
+      "ConcreteType": "DSRevitNodesUI.ElementsOfCategory, DSRevitNodesUI",
+      "NodeType": "ExtensionNode",
+      "Id": "9569a6887d304fd68567e4fe6af25f96",
+      "Inputs": [
+        {
+          "Id": "1a4995e3ab3240a3b33465053be75fdd",
+          "Name": "Category",
+          "Description": "The Category",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "c0f50714c4ac4c278c2643a7743b5e57",
+          "Name": "Elements",
+          "Description": "An element type.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Get all elements of the specified category from the model."
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "NodeType": "PythonScriptNode",
+      "Code": "import clr\r\nclr.AddReference('RevitServices')\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom RevitServices.Transactions import TransactionManager\r\n\r\nclr.AddReference('RevitAPI')\r\nfrom Autodesk.Revit.DB import *\r\n\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\n\r\n# Collect all placed groups\r\ngroup_instances = FilteredElementCollector(doc).OfClass(Group).ToElements()\r\n# Collect all group types\r\ngroup_types = FilteredElementCollector(doc).OfClass(GroupType).ToElements()\r\n\r\nTransactionManager.Instance.EnsureInTransaction(doc)\r\n\r\n# Step 1: Ungroup all group instances\r\nfor g in group_instances:\r\n    try:\r\n        g.UngroupMembers()\r\n    except:\r\n        pass  # skip if cannot ungroup\r\n\r\n# Step 2: Delete group types only if they have no instances\r\ndeleted_types = []\r\nskipped_types = []\r\n\r\nfor gtype in group_types:\r\n    instances = gtype.Groups  # list of instances using this type\r\n    if len(list(instances)) == 0:  # no instances exist\r\n        try:\r\n            doc.Delete(gtype.Id)\r\n            deleted_types.append(gtype.Name)\r\n        except:\r\n            skipped_types.append(gtype.Name)\r\n    else:\r\n        skipped_types.append(gtype.Name)\r\n\r\nTransactionManager.Instance.TransactionTaskDone()\r\n\r\nOUT = {\r\n    \"Deleted Group Types\": deleted_types,\r\n    \"Skipped (still in use)\": skipped_types\r\n}\r\n",
+      "VariableInputPorts": true,
+      "Id": "8283d0eff7b7405bbb0254722da96296",
+      "Inputs": [
+        {
+          "Id": "c42e7d4d54e848798f475332476ebe16",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "21ccdf223d0447dfbf471dc52f64b810",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded IronPython script."
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "56145b3d0fdf4ac1b45b04e08eb03aeb",
+      "End": "1a4995e3ab3240a3b33465053be75fdd",
+      "Id": "5f2666c363204f0c8bdc2368a90291bf"
+    },
+    {
+      "Start": "c0f50714c4ac4c278c2643a7743b5e57",
+      "End": "c42e7d4d54e848798f475332476ebe16",
+      "Id": "c098e816920c47eb9ba4d2c469dc9aef"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "2.5.0.7460",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "NodeViews": [
+      {
+        "ShowGeometry": true,
+        "Name": "Categories",
+        "Id": "c721914d2a5c425a8cad228ce1348c8c",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 345.5,
+        "Y": 341.0
+      },
+      {
+        "ShowGeometry": true,
+        "Name": "All Elements of Category",
+        "Id": "9569a6887d304fd68567e4fe6af25f96",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 643.5,
+        "Y": 324.0
+      },
+      {
+        "ShowGeometry": true,
+        "Name": "delete",
+        "Id": "8283d0eff7b7405bbb0254722da96296",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 991.0,
+        "Y": 348.0
+      }
+    ],
+    "Annotations": [],
+    "X": -134.25461104633098,
+    "Y": -47.75656046902202,
+    "Zoom": 1.130842140625
+  }
+}

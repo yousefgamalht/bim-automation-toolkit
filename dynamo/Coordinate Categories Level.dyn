@@ -1,0 +1,308 @@
+{
+  "Uuid": "8e7363cf-6532-4c47-a027-f7844b55a261",
+  "IsCustomNode": false,
+  "Description": "",
+  "Name": "Coordinate Categories Level",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [
+    {
+      "Id": "9196970f1c1a42b5bfadacbc15075639",
+      "Name": "Select Model Element By Category",
+      "Type": "selection",
+      "Type2": "hostSelection",
+      "Value": "",
+      "Description": "Select a model element from the Revit document filtered by Category.",
+      "SelectedIndex": 0
+    }
+  ],
+  "Outputs": [
+    {
+      "Id": "f2f2d9d7e55a4e689ae39c3bb7ee3ab8",
+      "Name": "Watch",
+      "Type": "unknown",
+      "InitialValue": "",
+      "Description": "Visualizes a node's output"
+    }
+  ],
+  "Nodes": [
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import clr\r\n\r\nclr.AddReference(\"RevitAPI\")\r\nfrom Autodesk.Revit.DB import *\r\n\r\nclr.AddReference(\"RevitServices\")\r\nfrom RevitServices.Persistence import DocumentManager\r\n\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\nview = doc.ActiveView\r\n\r\n# Floor selected by Select Model Element By Category\r\nfloor = UnwrapElement(IN[0])\r\n\r\nif floor is None:\r\n    OUT = \"ERROR: No Floor selected.\"\r\nelse:\r\n\r\n    # --------------------------------------------------\r\n    # Get top face of Floor\r\n    # --------------------------------------------------\r\n\r\n    options = Options()\r\n    options.ComputeReferences = True\r\n\r\n    geometry = floor.get_Geometry(options)\r\n\r\n    top_faces = []\r\n\r\n    for geo in geometry:\r\n\r\n        solid = geo if isinstance(geo, Solid) else None\r\n\r\n        if solid and solid.Volume > 0:\r\n\r\n            for face in solid.Faces:\r\n\r\n                if isinstance(face, PlanarFace):\r\n\r\n                    normal = face.FaceNormal\r\n\r\n                    if normal.Z > 0.9:\r\n                        top_faces.append(face)\r\n\r\n    if not top_faces:\r\n        OUT = \"ERROR: Could not find Floor top face.\"\r\n\r\n    else:\r\n\r\n        # --------------------------------------------------\r\n        # Collect ALL elements visible in active View\r\n        # --------------------------------------------------\r\n\r\n        elements = (\r\n            FilteredElementCollector(doc, view.Id)\r\n            .WhereElementIsNotElementType()\r\n            .ToElements()\r\n        )\r\n\r\n        results = []\r\n\r\n        for element in elements:\r\n\r\n            # Skip the selected Floor itself\r\n            if element.Id == floor.Id:\r\n                continue\r\n\r\n            # Skip elements without category\r\n            if element.Category is None:\r\n                continue\r\n\r\n            # Skip some non-model elements\r\n            if isinstance(element, (View, Level, Grid)):\r\n                continue\r\n\r\n            # --------------------------------------------------\r\n            # Get element location\r\n            # --------------------------------------------------\r\n\r\n            location = element.Location\r\n\r\n            point = None\r\n\r\n            if isinstance(location, LocationPoint):\r\n\r\n                point = location.Point\r\n\r\n            elif isinstance(location, LocationCurve):\r\n\r\n                curve = location.Curve\r\n\r\n                if curve:\r\n                    point = curve.Evaluate(0.5, True)\r\n\r\n            if point is None:\r\n                continue\r\n\r\n            # --------------------------------------------------\r\n            # Element bottom\r\n            # --------------------------------------------------\r\n\r\n            bbox = element.get_BoundingBox(view)\r\n\r\n            if bbox is None:\r\n                continue\r\n\r\n            bottom_z = bbox.Min.Z\r\n\r\n            # --------------------------------------------------\r\n            # Find Floor Z under element\r\n            # --------------------------------------------------\r\n\r\n            floor_z = None\r\n\r\n            for face in top_faces:\r\n\r\n                try:\r\n\r\n                    result = face.Project(point)\r\n\r\n                    if result:\r\n\r\n                        uv = result.UVPoint\r\n\r\n                        if face.IsInside(uv):\r\n\r\n                            floor_z = result.XYZPoint.Z\r\n                            break\r\n\r\n                except:\r\n                    pass\r\n\r\n            if floor_z is None:\r\n                continue\r\n\r\n            # --------------------------------------------------\r\n            # Difference\r\n            # --------------------------------------------------\r\n\r\n            difference_mm = (bottom_z - floor_z) * 304.8\r\n\r\n            tolerance = 2.0\r\n\r\n            if abs(difference_mm) <= tolerance:\r\n\r\n                status = \"ON FLOOR\"\r\n\r\n            elif difference_mm > tolerance:\r\n\r\n                status = \"ABOVE FLOOR\"\r\n\r\n            else:\r\n\r\n                status = \"BELOW FLOOR\"\r\n\r\n            results.append([\r\n                element,\r\n                element.Id.IntegerValue,\r\n                element.Category.Name,\r\n                status,\r\n                round(difference_mm, 2)\r\n            ])\r\n\r\n        # --------------------------------------------------\r\n        # Separate results\r\n        # --------------------------------------------------\r\n\r\n        on_floor = [\r\n            x for x in results\r\n            if x[3] == \"ON FLOOR\"\r\n        ]\r\n\r\n        above_floor = [\r\n            x for x in results\r\n            if x[3] == \"ABOVE FLOOR\"\r\n        ]\r\n\r\n        below_floor = [\r\n            x for x in results\r\n            if x[3] == \"BELOW FLOOR\"\r\n        ]\r\n\r\n        OUT = [\r\n            on_floor,\r\n            above_floor,\r\n            below_floor,\r\n            results\r\n        ]",
+      "Engine": "CPython3",
+      "EngineName": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "ba07211b057d45f59f9dd316a07ff518",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "0040d0935a2e4b89b19b9836918d298e",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "0acf40a3fd23402db2cdc84af733293d",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 200.0,
+      "WatchHeight": 200.0,
+      "Id": "f2f2d9d7e55a4e689ae39c3bb7ee3ab8",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "c6e13ad835394d8fa68df9d8119a5d4d",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "f14372fb11b74785b8743bf08d9c830f",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "Dynamo.ComboNodes.DSModelElementByCategorySelection, DSRevitNodesUI",
+      "SelectedIndex": 241,
+      "SelectedString": "OST_Floors",
+      "NodeType": "ExtensionNode",
+      "InstanceId": [],
+      "Id": "9196970f1c1a42b5bfadacbc15075639",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "5355f623e7a44147851fd5c967774800",
+          "Name": "Element",
+          "Description": "The selected elements.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Select a model element from the Revit document filtered by Category."
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.Filename, CoreNodeModels",
+      "Id": "26646dde383040b39e6ee1225b55a865",
+      "NodeType": "ExtensionNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "e65e91e3f7e64531a1619b82784849be",
+          "Name": "",
+          "Description": "File Path",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows you to select a file on the system and returns its file path",
+      "HintPath": "C:\\Temp\\Check.csv",
+      "InputValue": "C:\\Temp\\Check.csv"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "f36dd1ea0d7d4e0684ef93fe543170b8",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "81e69bcf8d804eb5bc058f4ebc8fd4db",
+          "Name": "filePath",
+          "Description": "Path to write to\n\nstring",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "e353a054b0644cdebfd7e8e0a798cbf5",
+          "Name": "data",
+          "Description": "List of lists to write into CSV\n\nvar[][]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "77ad7c1945d849e4a9a754319ad4632b",
+          "Name": "void",
+          "Description": "void",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSOffice.Data.ExportCSV@string,var[][]",
+      "Replication": "Auto",
+      "Description": "Write a list of lists into a file using a comma-separated values format. Outer list represents rows, inner lists represent columns.\n\nData.ExportCSV (filePath: string, data: var[][]): void"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "0acf40a3fd23402db2cdc84af733293d",
+      "End": "c6e13ad835394d8fa68df9d8119a5d4d",
+      "Id": "71aa4f9650d44634bf9d73965407f911",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "f14372fb11b74785b8743bf08d9c830f",
+      "End": "e353a054b0644cdebfd7e8e0a798cbf5",
+      "Id": "67300ea5d6b94c03a1b11df3ee5d5516",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "5355f623e7a44147851fd5c967774800",
+      "End": "0040d0935a2e4b89b19b9836918d298e",
+      "Id": "83bde3696b204e0a9260f7111b3f0f41",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "e65e91e3f7e64531a1619b82784849be",
+      "End": "81e69bcf8d804eb5bc058f4ebc8fd4db",
+      "Id": "f2223d859a314e08b749131b8ea22d2f",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [
+    {
+      "ExtensionGuid": "28992e1d-abb9-417f-8b1b-05e053bee670",
+      "Name": "Properties",
+      "Version": "2.19",
+      "Data": {}
+    },
+    {
+      "ExtensionGuid": "DFBD9CC0-DB40-457A-939E-8C8555555A9D",
+      "Name": "Generative Design",
+      "Version": "6.1",
+      "Data": {}
+    }
+  ],
+  "Author": "",
+  "Linting": {
+    "activeLinter": "None",
+    "activeLinterId": "7b75fb44-43fd-4631-a878-29f4d5d8399a",
+    "warningCount": 0,
+    "errorCount": 0
+  },
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "2.19.3.6394",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Id": "ba07211b057d45f59f9dd316a07ff518",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 971.5,
+        "Y": 341.0
+      },
+      {
+        "Id": "f2f2d9d7e55a4e689ae39c3bb7ee3ab8",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": true,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 1370.7804106393455,
+        "Y": 530.70460369508532
+      },
+      {
+        "Id": "9196970f1c1a42b5bfadacbc15075639",
+        "Name": "Select Model Element By Category",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 431.8767646590519,
+        "Y": 383.33435488418377
+      },
+      {
+        "Id": "26646dde383040b39e6ee1225b55a865",
+        "Name": "File Path",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 1392.9099849382505,
+        "Y": 331.16721218587065
+      },
+      {
+        "Id": "f36dd1ea0d7d4e0684ef93fe543170b8",
+        "Name": "Data.ExportCSV",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 1756.6383887139993,
+        "Y": 433.92048625251982
+      }
+    ],
+    "Annotations": [],
+    "X": -652.29934804085724,
+    "Y": -169.17783514193007,
+    "Zoom": 1.0997216490318795
+  }
+}

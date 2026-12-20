@@ -1,0 +1,319 @@
+{
+  "Uuid": "f9296ac3-201a-4e2b-882c-4792034fda21",
+  "IsCustomNode": false,
+  "Description": null,
+  "Name": "Select All Parking Slots Inside Filled Regions",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "NodeType": "PythonScriptNode",
+      "Code": "import clr\r\n\r\nclr.AddReference(\"RevitAPI\")\r\nclr.AddReference(\"RevitServices\")\r\nclr.AddReference(\"RevitAPIUI\")\r\n\r\nfrom Autodesk.Revit.DB import *\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom System.Collections.Generic import List\r\n\r\n\r\nfilled_region = UnwrapElement(IN[0])\r\nparking_elements = UnwrapElement(IN[1])\r\n\r\ndoc = filled_region.Document\r\nuidoc = DocumentManager.Instance.CurrentUIApplication.ActiveUIDocument\r\nview = doc.GetElement(filled_region.OwnerViewId)\r\n\r\n\r\n# ==========================================\r\n# XYZ -> 2D VIEW COORDINATES\r\n# ==========================================\r\n\r\ndef to_2d(xyz):\r\n\r\n    v = xyz - view.Origin\r\n\r\n    x = v.DotProduct(view.RightDirection)\r\n    y = v.DotProduct(view.UpDirection)\r\n\r\n    return (x, y)\r\n\r\n\r\n# ==========================================\r\n# GET FILLED REGION BOUNDARY\r\n# ==========================================\r\n\r\nloops = filled_region.GetBoundaries()\r\n\r\nboundary = []\r\n\r\n# First loop\r\nboundary_loop = list(list(loops)[0])\r\n\r\nfor curve in boundary_loop:\r\n\r\n    # Important:\r\n    # Tessellate keeps the shape of arcs and curves\r\n    pts = curve.Tessellate()\r\n\r\n    for p in pts:\r\n\r\n        x, y = to_2d(p)\r\n\r\n        boundary.append((x, y))\r\n\r\n\r\n# ==========================================\r\n# POINT INSIDE POLYGON\r\n# ==========================================\r\n\r\ndef inside(x, y):\r\n\r\n    result = False\r\n\r\n    n = len(boundary)\r\n\r\n    for i in range(n):\r\n\r\n        x1, y1 = boundary[i]\r\n        x2, y2 = boundary[(i + 1) % n]\r\n\r\n        if (y1 > y) != (y2 > y):\r\n\r\n            xinters = x1 + (y - y1) * (x2 - x1) / (y2 - y1)\r\n\r\n            if x < xinters:\r\n                result = not result\r\n\r\n    return result\r\n\r\n\r\n# ==========================================\r\n# FIND PARKINGS INSIDE\r\n# ==========================================\r\n\r\nselected_elements = []\r\n\r\nfor element in parking_elements:\r\n\r\n    if element is None:\r\n        continue\r\n\r\n    location = element.Location\r\n\r\n    if location is None:\r\n        continue\r\n\r\n    if isinstance(location, LocationPoint):\r\n\r\n        xyz = location.Point\r\n\r\n        x, y = to_2d(xyz)\r\n\r\n        if inside(x, y):\r\n\r\n            selected_elements.append(element)\r\n\r\n\r\n# ==========================================\r\n# SELECT IN REVIT\r\n# ==========================================\r\n\r\nids = List[ElementId]()\r\n\r\nfor element in selected_elements:\r\n\r\n    ids.Add(element.Id)\r\n\r\nuidoc.Selection.SetElementIds(ids)\r\n\r\n\r\nOUT = selected_elements",
+      "VariableInputPorts": true,
+      "Id": "42cfb064e76147998c9bc46d5fea9494",
+      "Inputs": [
+        {
+          "Id": "e94bb5ee059c4c5da0e5fe69848aea3e",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "e3360e05dc9c4cdda0798a7d30cd5d22",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "6805a0f60c8447bdaf706b9e4e583283",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded IronPython script."
+    },
+    {
+      "ConcreteType": "DSRevitNodesUI.ElementsOfCategory, DSRevitNodesUI",
+      "NodeType": "ExtensionNode",
+      "Id": "212f737d583e4a94bee5cc61394b58a7",
+      "Inputs": [
+        {
+          "Id": "c425189357a344c1813e363b17b432bd",
+          "Name": "Category",
+          "Description": "The Category",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "f03bae4901bf4e35b7169f9bdf76bd1e",
+          "Name": "Elements",
+          "Description": "An element type.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Get all elements of the specified category from the model."
+    },
+    {
+      "ConcreteType": "DSRevitNodesUI.Categories, DSRevitNodesUI",
+      "SelectedIndex": 359,
+      "SelectedString": "OST_Parking",
+      "NodeType": "ExtensionNode",
+      "Id": "5e09943263b54c5488b3f30768bc1aa8",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "f3fd26fdba2446d1b5ceef0a874ff82c",
+          "Name": "Category",
+          "Description": "The selected Category.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "All built-in categories."
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "NodeType": "FunctionNode",
+      "FunctionSignature": "Revit.Elements.Element.GetLocation",
+      "Id": "7392d7e566954e0cb3173be8668b9350",
+      "Inputs": [
+        {
+          "Id": "b198c592a7f84b69a4cfcdd413b0979d",
+          "Name": "element",
+          "Description": "Revit.Elements.Element",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "0292c4e451c7408cb72bb4f73894d961",
+          "Name": "Geometry",
+          "Description": "Location Geometry",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Auto",
+      "Description": "Get an existing element's location\n\nElement.GetLocation ( ): Geometry"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "NodeType": "ExtensionNode",
+      "Id": "6d967bc750b242d6b4b9e9070971bd99",
+      "Inputs": [
+        {
+          "Id": "a1da265c8641429a953c2d1036efdbc3",
+          "Name": "",
+          "Description": "Node to evaluate.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "0cc3b34890164457b059a05a449f5933",
+          "Name": "",
+          "Description": "Watch contents.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualize the output of node."
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "NodeType": "CodeBlockNode",
+      "Code": "",
+      "Id": "c0bf655704774ca09178d5017de45aa2",
+      "Inputs": [],
+      "Outputs": [],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly"
+    },
+    {
+      "ConcreteType": "Dynamo.Nodes.DSModelElementSelection, DSRevitNodesUI",
+      "NodeType": "ExtensionNode",
+      "InstanceId": [],
+      "Id": "aaf368647fa34eae9fc01042a5d19db4",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "47ce9e753f8a4d60ac15f389d4f2848e",
+          "Name": "Element",
+          "Description": "The selected elements.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "6805a0f60c8447bdaf706b9e4e583283",
+      "End": "a1da265c8641429a953c2d1036efdbc3",
+      "Id": "96836e19d5484ec28fe604cd74a48542"
+    },
+    {
+      "Start": "f03bae4901bf4e35b7169f9bdf76bd1e",
+      "End": "b198c592a7f84b69a4cfcdd413b0979d",
+      "Id": "a30af43520934a74b6ad5cb1b97e53d4"
+    },
+    {
+      "Start": "f03bae4901bf4e35b7169f9bdf76bd1e",
+      "End": "e3360e05dc9c4cdda0798a7d30cd5d22",
+      "Id": "b19892309b88416fa195a542936ac223"
+    },
+    {
+      "Start": "f3fd26fdba2446d1b5ceef0a874ff82c",
+      "End": "c425189357a344c1813e363b17b432bd",
+      "Id": "b12106b03be84c75b0677d05899fa50a"
+    },
+    {
+      "Start": "47ce9e753f8a4d60ac15f389d4f2848e",
+      "End": "e94bb5ee059c4c5da0e5fe69848aea3e",
+      "Id": "a312823547cd46cfad393399d50ccd3b"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "2.5.0.7460",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "Background Preview",
+      "EyeX": -122657.2274852604,
+      "EyeY": 157636.47451388318,
+      "EyeZ": -100004.78901442523,
+      "LookX": 149059.009423835,
+      "LookY": -111159.86463588606,
+      "LookZ": 111062.14479922928,
+      "UpX": 0.25444232528912708,
+      "UpY": 0.94832365520620232,
+      "UpZ": 0.18958203521910008
+    },
+    "NodeViews": [
+      {
+        "ShowGeometry": true,
+        "Name": "Python Script",
+        "Id": "42cfb064e76147998c9bc46d5fea9494",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 1563.0106100032153,
+        "Y": 167.74935701991944
+      },
+      {
+        "ShowGeometry": true,
+        "Name": "All Elements of Category",
+        "Id": "212f737d583e4a94bee5cc61394b58a7",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 679.49788928101839,
+        "Y": -36.061400566679822
+      },
+      {
+        "ShowGeometry": true,
+        "Name": "Categories",
+        "Id": "5e09943263b54c5488b3f30768bc1aa8",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 399.77834438033119,
+        "Y": -32.159146456826448
+      },
+      {
+        "ShowGeometry": true,
+        "Name": "Element.GetLocation",
+        "Id": "7392d7e566954e0cb3173be8668b9350",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 1106.0969318241821,
+        "Y": 334.35677860309374
+      },
+      {
+        "ShowGeometry": true,
+        "Name": "Watch",
+        "Id": "6d967bc750b242d6b4b9e9070971bd99",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 1877.9460426761375,
+        "Y": 206.63972197803776
+      },
+      {
+        "ShowGeometry": true,
+        "Name": "Code Block",
+        "Id": "c0bf655704774ca09178d5017de45aa2",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 723.0,
+        "Y": 106.0
+      },
+      {
+        "ShowGeometry": true,
+        "Name": "Select Model Element",
+        "Id": "aaf368647fa34eae9fc01042a5d19db4",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "X": 1114.0451587149109,
+        "Y": -105.40174317529721
+      }
+    ],
+    "Annotations": [],
+    "X": -617.12453935080873,
+    "Y": 339.70783555935276,
+    "Zoom": 0.65493611417436282
+  }
+}

@@ -1,0 +1,482 @@
+{
+  "Uuid": "8cbd6b51-8e72-4a77-aba6-a3b697dd475f",
+  "IsCustomNode": false,
+  "Description": "",
+  "Name": "Tag Alignment Offset Player",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [
+    {
+      "Id": "ad59de539cf14f5495a6661a78ac702d",
+      "Name": "Offset",
+      "Type": "number",
+      "Type2": "number",
+      "Value": "1500",
+      "MaximumValue": 10000.0,
+      "MinimumValue": 0.0,
+      "StepValue": 1.0,
+      "NumberType": "Double",
+      "Description": "Produces numeric values",
+      "SelectedIndex": 0
+    },
+    {
+      "Id": "6915ab3493464f7d89f9c5d24de7214e",
+      "Name": "Select 1st Tagged Element of the axis/slope",
+      "Type": "selection",
+      "Type2": "hostSelection",
+      "Value": "",
+      "Description": "Select a model element from the document.",
+      "SelectedIndex": 0
+    },
+    {
+      "Id": "1edd5d7d2f6549d28b347a424a7d167f",
+      "Name": "Select All tags to be Aligned",
+      "Type": "selection",
+      "Type2": "hostSelection",
+      "Value": "",
+      "Description": "Select multiple elements from the Revit document.",
+      "SelectedIndex": 0
+    },
+    {
+      "Id": "ab666921ccf646ea9cae84af4331fa7d",
+      "Name": "Select last Tagged Element of the axis/slope",
+      "Type": "selection",
+      "Type2": "hostSelection",
+      "Value": "",
+      "Description": "Select a model element from the document.",
+      "SelectedIndex": 0
+    }
+  ],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "442edf693f454585928fd0e42010df9c",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "5ab3838c7c3f4e60af4b55b51bf63e35",
+          "Name": "element",
+          "Description": "Revit.Elements.Element",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "036b15f508a840c9bd5aafcea19f9490",
+          "Name": "Geometry",
+          "Description": "Location Geometry",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Revit.Elements.Element.GetLocation",
+      "Replication": "Auto",
+      "Description": "Get an existing element's location\n\nElement.GetLocation ( ): Geometry"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "86dc61a2b5a249a18488be7f7e28c60a",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "876b70a1b4fd426ab44d371a8b155e76",
+          "Name": "element",
+          "Description": "Revit.Elements.Element",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "962d1dee87c74fbd958706411ad32a8d",
+          "Name": "Geometry",
+          "Description": "Location Geometry",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Revit.Elements.Element.GetLocation",
+      "Replication": "Auto",
+      "Description": "Get an existing element's location\n\nElement.GetLocation ( ): Geometry"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "ad2244ffb4414c98ac3a0476f38a4991",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "05e9c2a8883b454cb74dd793d68e194f",
+          "Name": "start",
+          "Description": "Point",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "92f29be5024e42e19f31b35f769a8a08",
+          "Name": "end",
+          "Description": "Point",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "7d6d1e9511f749efb129c640ff6f58d5",
+          "Name": "Vector",
+          "Description": "Vector",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Autodesk.DesignScript.Geometry.Vector.ByTwoPoints@Autodesk.DesignScript.Geometry.Point,Autodesk.DesignScript.Geometry.Point",
+      "Replication": "Auto",
+      "Description": "Form a Vector by two end points. The result is a vector from the start to the end point.\n\nVector.ByTwoPoints (start: Point, end: Point): Vector"
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import clr\r\n\r\nclr.AddReference(\"RevitAPI\")\r\nfrom Autodesk.Revit.DB import *\r\n\r\nclr.AddReference(\"RevitServices\")\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom RevitServices.Transactions import TransactionManager\r\n\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\n\r\ntags = UnwrapElement(IN[0])\r\nvector = IN[1]\r\noffset = IN[2]\r\np1 = IN[3]\r\n\r\n# --------------------------------\r\n# Make sure input is a List\r\n# --------------------------------\r\nif not isinstance(tags, list):\r\n    tags = [tags]\r\n\r\n# --------------------------------\r\n# Offset: MILLIMETERS -> FEET\r\n# --------------------------------\r\noffset = float(offset) / 304.8\r\n\r\n# --------------------------------\r\n# Dynamo Vector -> Revit XYZ\r\n# Direction only\r\n# --------------------------------\r\nv = XYZ(\r\n    float(vector.X),\r\n    float(vector.Y),\r\n    float(vector.Z)\r\n)\r\n\r\nv = v.Normalize()\r\n\r\n# --------------------------------\r\n# Dynamo Point -> Revit XYZ\r\n# P1 is in MILLIMETERS\r\n# --------------------------------\r\nbasePoint = XYZ(\r\n    float(p1.X) / 304.8,\r\n    float(p1.Y) / 304.8,\r\n    float(p1.Z) / 304.8\r\n)\r\n\r\n# --------------------------------\r\n# Perpendicular vector\r\n# --------------------------------\r\nnormal = XYZ(\r\n    -v.Y,\r\n    v.X,\r\n    0\r\n).Normalize()\r\n\r\n# --------------------------------\r\n# Start Transaction\r\n# --------------------------------\r\nTransactionManager.Instance.EnsureInTransaction(doc)\r\n\r\nfor tag in tags:\r\n\r\n    # --------------------------------\r\n    # Current Tag position\r\n    # --------------------------------\r\n    tagPoint = tag.TagHeadPosition\r\n\r\n    # --------------------------------\r\n    # Vector from P1 to Tag\r\n    # --------------------------------\r\n    toTag = tagPoint.Subtract(basePoint)\r\n\r\n    # --------------------------------\r\n    # Project Tag onto line\r\n    # --------------------------------\r\n    alongDistance = toTag.DotProduct(v)\r\n\r\n    projectedPoint = basePoint.Add(\r\n        v.Multiply(alongDistance)\r\n    )\r\n\r\n    # --------------------------------\r\n    # Determine which side of line\r\n    # --------------------------------\r\n    currentNormal = normal\r\n\r\n    side = toTag.DotProduct(currentNormal)\r\n\r\n    if side < 0:\r\n        currentNormal = currentNormal.Negate()\r\n\r\n    # --------------------------------\r\n    # ABSOLUTE OFFSET\r\n    # --------------------------------\r\n    targetPoint = projectedPoint.Add(\r\n        currentNormal.Multiply(offset)\r\n    )\r\n\r\n    # --------------------------------\r\n    # Required movement\r\n    # --------------------------------\r\n    moveVector = targetPoint.Subtract(tagPoint)\r\n\r\n    # --------------------------------\r\n    # Move Tag\r\n    # --------------------------------\r\n    ElementTransformUtils.MoveElement(\r\n        doc,\r\n        tag.Id,\r\n        moveVector\r\n    )\r\n\r\nTransactionManager.Instance.TransactionTaskDone()\r\n\r\nOUT = tags",
+      "Engine": "CPython3",
+      "EngineName": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "fef954d2679d485daa2bac15a00c7160",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "4ddfeb10676a4402a070c50e19acde7f",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "b8807a9232c84037bbd729621b7c867e",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "3ac2c194003141e0bdad551e6a01b069",
+          "Name": "IN[2]",
+          "Description": "Input #2",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "90bf059605c341e4a72c32697d70306a",
+          "Name": "IN[3]",
+          "Description": "Input #3",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "2666ccef62424a4da003a717c7bc0098",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.DoubleSlider, CoreNodeModels",
+      "NumberType": "Double",
+      "MaximumValue": 10000.0,
+      "MinimumValue": 0.0,
+      "StepValue": 1.0,
+      "Id": "ad59de539cf14f5495a6661a78ac702d",
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "2f5b4ab15ae84041960540259b99e814",
+          "Name": "",
+          "Description": "Double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Produces numeric values",
+      "InputValue": 1500.0
+    },
+    {
+      "ConcreteType": "Dynamo.Nodes.DSModelElementSelection, DSRevitNodesUI",
+      "NodeType": "ExtensionNode",
+      "InstanceId": [],
+      "Id": "6915ab3493464f7d89f9c5d24de7214e",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "a9e75717f739450e833ca74168fc1e22",
+          "Name": "Element",
+          "Description": "The selected elements.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Select a model element from the document."
+    },
+    {
+      "ConcreteType": "Dynamo.Nodes.DSModelElementsSelection, DSRevitNodesUI",
+      "NodeType": "ExtensionNode",
+      "InstanceId": [],
+      "Id": "1edd5d7d2f6549d28b347a424a7d167f",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "ffa6bbbcd7704e09bb4753a8253990df",
+          "Name": "Elements",
+          "Description": "The selected elements.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Select multiple elements from the Revit document."
+    },
+    {
+      "ConcreteType": "Dynamo.Nodes.DSModelElementSelection, DSRevitNodesUI",
+      "NodeType": "ExtensionNode",
+      "InstanceId": [],
+      "Id": "ab666921ccf646ea9cae84af4331fa7d",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "d0897108291e4af398acecc2fd9d8b1d",
+          "Name": "Element",
+          "Description": "The selected elements.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Select a model element from the document."
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "036b15f508a840c9bd5aafcea19f9490",
+      "End": "92f29be5024e42e19f31b35f769a8a08",
+      "Id": "c8298630af574f93ad979271423963bc",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "962d1dee87c74fbd958706411ad32a8d",
+      "End": "05e9c2a8883b454cb74dd793d68e194f",
+      "Id": "cb35e6f48ebe4f43ac3bf8da34c24dd7",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "962d1dee87c74fbd958706411ad32a8d",
+      "End": "90bf059605c341e4a72c32697d70306a",
+      "Id": "b78cfd04fe5142a5ba862eabefee6772",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "7d6d1e9511f749efb129c640ff6f58d5",
+      "End": "b8807a9232c84037bbd729621b7c867e",
+      "Id": "7bd1c585e6d54bdeb7b7916c8d55969a",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "2f5b4ab15ae84041960540259b99e814",
+      "End": "3ac2c194003141e0bdad551e6a01b069",
+      "Id": "e664e2b778874e779e582329ac61a052",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "a9e75717f739450e833ca74168fc1e22",
+      "End": "876b70a1b4fd426ab44d371a8b155e76",
+      "Id": "91ddbb3e042449f0912ba1d5fa646491",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "ffa6bbbcd7704e09bb4753a8253990df",
+      "End": "4ddfeb10676a4402a070c50e19acde7f",
+      "Id": "4bbe2a4f7fbc45038b372b300766faf6",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "d0897108291e4af398acecc2fd9d8b1d",
+      "End": "5ab3838c7c3f4e60af4b55b51bf63e35",
+      "Id": "4542bbcc593841ce979048aeb103bef2",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [
+    {
+      "ExtensionGuid": "28992e1d-abb9-417f-8b1b-05e053bee670",
+      "Name": "Properties",
+      "Version": "2.18",
+      "Data": {}
+    },
+    {
+      "ExtensionGuid": "DFBD9CC0-DB40-457A-939E-8C8555555A9D",
+      "Name": "Generative Design",
+      "Version": "6.0",
+      "Data": {}
+    }
+  ],
+  "Author": "",
+  "Linting": {
+    "activeLinter": "None",
+    "activeLinterId": "7b75fb44-43fd-4631-a878-29f4d5d8399a",
+    "warningCount": 0,
+    "errorCount": 0
+  },
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "2.18.1.5096",
+      "RunType": "Automatic",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -4553.1337890625,
+      "EyeY": 4938.14404296875,
+      "EyeZ": 21974.642578125,
+      "LookX": 4548.1337890625,
+      "LookY": -4927.14404296875,
+      "LookZ": -21982.642578125,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Id": "442edf693f454585928fd0e42010df9c",
+        "Name": "Element.GetLocation",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 545.7981587420802,
+        "Y": 523.17996901083177
+      },
+      {
+        "Id": "86dc61a2b5a249a18488be7f7e28c60a",
+        "Name": "Element.GetLocation",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 552.63751836140068,
+        "Y": 331.37882515112454
+      },
+      {
+        "Id": "ad2244ffb4414c98ac3a0476f38a4991",
+        "Name": "Vector.ByTwoPoints",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 975.12276288370276,
+        "Y": 414.1166108390172
+      },
+      {
+        "Id": "fef954d2679d485daa2bac15a00c7160",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 1348.626123683691,
+        "Y": 396.78572237639492
+      },
+      {
+        "Id": "ad59de539cf14f5495a6661a78ac702d",
+        "Name": "Offset",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 1080.7541087129828,
+        "Y": 848.31235142146545
+      },
+      {
+        "Id": "6915ab3493464f7d89f9c5d24de7214e",
+        "Name": "Select 1st Tagged Element of the axis/slope",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 82.7002596325907,
+        "Y": 294.86514575433625
+      },
+      {
+        "Id": "1edd5d7d2f6549d28b347a424a7d167f",
+        "Name": "Select All tags to be Aligned",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 976.79795428384682,
+        "Y": 221.99996417710648
+      },
+      {
+        "Id": "ab666921ccf646ea9cae84af4331fa7d",
+        "Name": "Select last Tagged Element of the axis/slope",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 78.698429574367765,
+        "Y": 550.69341164693583
+      }
+    ],
+    "Annotations": [],
+    "X": 162.35252206903442,
+    "Y": 169.45611975337391,
+    "Zoom": 0.60383709851400136
+  }
+}
