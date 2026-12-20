@@ -6,7 +6,7 @@ Written by Yousef Gamal, BIM Coordinator and Architect.
 ## What is inside
 
 ### Revit add-in (C#, WPF, Revit API), `revit-addin/ArchimidTools/`
-A ribbon tab with 13 checking and clean-up tools:
+A ribbon tab with 13 checking and clean-up tools. **Download for Revit 2024:** [ArchimidTools v1.0](https://github.com/yousefgamalht/bim-automation-toolkit/releases/tag/v1.0) (install steps inside).
 
 | Panel | Tools |
 |---|---|
