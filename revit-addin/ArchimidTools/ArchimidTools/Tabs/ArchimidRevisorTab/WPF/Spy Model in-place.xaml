@@ -1,0 +1,14 @@
+﻿<Window x:Class="ArchimidTools.SpyModelInPlaceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Spy Model In-Place" Height="300" Width="400">
+    <StackPanel Margin="10">
+        <TextBlock Text="In-Place Families in View:" FontWeight="Bold" Margin="0,0,0,5"/>
+        <ListBox Name="InPlaceListBox" Height="150" DisplayMemberPath="Name"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+            <Button Name="HighlightButton" Content="Highlight" Width="100" Margin="5" Click="HighlightButton_Click"/>
+            <Button Name="Create3DViewButton" Content="Create 3D View" Width="120" Margin="5" Click="Create3DViewButton_Click"/>
+            <Button Name="CloseButton" Content="Close" Width="80" Margin="5" Click="CloseButton_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,18 @@
+﻿<Window x:Class="ArchimidTools.SpyUntaggedWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Spy Untagged Elements" Height="400" Width="300">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ListBox x:Name="ElementsListBox" Grid.Row="0" SelectionChanged="ElementsListBox_SelectionChanged"/>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Close" Width="80" Click="CloseButton_Click"/>
+            <Button Content="Highlight &amp; Zoom" Width="120" Margin="10,0,0,0" Click="HighlightButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

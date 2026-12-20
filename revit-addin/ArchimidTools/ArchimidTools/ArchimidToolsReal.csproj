@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\Costura.Fody.6.0.0\build\Costura.Fody.props" Condition="Exists('..\packages\Costura.Fody.6.0.0\build\Costura.Fody.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{C7E288D4-9035-422B-8E34-9D815059B784}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>ArchimidTools</RootNamespace>
+    <AssemblyName>ArchimidToolsReal</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Autodesk.IFC.Export.UI">
+      <HintPath>..\..\..\..\..\..\Program Files\Autodesk\Revit 2024\AddIns\IFCExporterUI\Autodesk.IFC.Export.UI.dll</HintPath>
+    </Reference>
+    <Reference Include="Costura, Version=6.0.0.0, Culture=neutral, PublicKeyToken=9919ef960d84173d, processorArchitecture=MSIL">
+      <HintPath>..\packages\Costura.Fody.6.0.0\lib\netstandard2.0\Costura.dll</HintPath>
+    </Reference>
+    <Reference Include="Esent.Interop, Version=1.9.4.1, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Database.ManagedEsent.2.0.3\lib\netstandard2.0\Esent.Interop.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=9.0.0.8, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.9.0.8\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection, Version=2.1.1.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.2.1.1\lib\net461\Microsoft.Extensions.DependencyInjection.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=2.1.1.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.2.1.1\lib\netstandard2.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=2.1.1.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.2.1.1\lib\netstandard2.0\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.VisualBasic" />
+    <Reference Include="Microsoft.VisualStudio.DesignTools.Interaction, Version=17.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL" />
+    <Reference Include="Microsoft.Windows.Design.Interaction, Version=4.3.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL" />
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="Revit.IFC.Export">
+      <HintPath>..\..\..\..\..\..\Program Files\Autodesk\Revit 2024\Revit.IFC.Export.dll</HintPath>
+    </Reference>
+    <Reference Include="RevitAPI, Version=21.0.0.0, Culture=neutral, processorArchitecture=AMD64">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\..\..\Program Files\Autodesk\Revit 2024\RevitAPI.dll</HintPath>
+    </Reference>
+    <Reference Include="RevitAPIIFC">
+      <HintPath>..\..\..\..\..\..\Program Files\Autodesk\Revit 2024\RevitAPIIFC.dll</HintPath>
+    </Reference>
+    <Reference Include="RevitAPIUI, Version=21.0.0.0, Culture=neutral, processorArchitecture=AMD64">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\..\..\Program Files\Autodesk\Revit 2024\RevitAPIUI.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Pipelines, Version=9.0.0.8, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.Pipelines.9.0.8\lib\net462\System.IO.Pipelines.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Encodings.Web, Version=9.0.0.8, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encodings.Web.9.0.8\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json, Version=9.0.0.8, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Json.9.0.8\lib\net462\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="Xbim.Common, Version=6.0.0.0, Culture=neutral, PublicKeyToken=11e3655e576ec5a9, processorArchitecture=MSIL">
+      <HintPath>..\packages\Xbim.Common.6.0.521\lib\netstandard2.0\Xbim.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="Xbim.Ifc, Version=6.0.0.0, Culture=neutral, PublicKeyToken=11e3655e576ec5a9, processorArchitecture=MSIL">
+      <HintPath>..\packages\Xbim.Ifc.6.0.521\lib\netstandard2.0\Xbim.Ifc.dll</HintPath>
+    </Reference>
+    <Reference Include="Xbim.Ifc2x3, Version=6.0.0.0, Culture=neutral, PublicKeyToken=11e3655e576ec5a9, processorArchitecture=MSIL">
+      <HintPath>..\packages\Xbim.Ifc2x3.6.0.521\lib\netstandard2.0\Xbim.Ifc2x3.dll</HintPath>
+    </Reference>
+    <Reference Include="Xbim.Ifc4, Version=6.0.0.0, Culture=neutral, PublicKeyToken=11e3655e576ec5a9, processorArchitecture=MSIL">
+      <HintPath>..\packages\Xbim.Ifc4.6.0.521\lib\netstandard2.0\Xbim.Ifc4.dll</HintPath>
+    </Reference>
+    <Reference Include="Xbim.Ifc4x3, Version=6.0.0.0, Culture=neutral, PublicKeyToken=11e3655e576ec5a9, processorArchitecture=MSIL">
+      <HintPath>..\packages\Xbim.Ifc4x3.6.0.521\lib\netstandard2.0\Xbim.Ifc4x3.dll</HintPath>
+    </Reference>
+    <Reference Include="Xbim.IO.Esent, Version=6.0.0.0, Culture=neutral, PublicKeyToken=11e3655e576ec5a9, processorArchitecture=MSIL">
+      <HintPath>..\packages\Xbim.IO.Esent.6.0.521\lib\netstandard2.0\Xbim.IO.Esent.dll</HintPath>
+    </Reference>
+    <Reference Include="Xbim.IO.MemoryModel, Version=6.0.0.0, Culture=neutral, PublicKeyToken=11e3655e576ec5a9, processorArchitecture=MSIL">
+      <HintPath>..\packages\Xbim.IO.MemoryModel.6.0.521\lib\netstandard2.0\Xbim.IO.MemoryModel.dll</HintPath>
+    </Reference>
+    <Reference Include="Xbim.Tessellator, Version=6.0.0.0, Culture=neutral, PublicKeyToken=11e3655e576ec5a9, processorArchitecture=MSIL">
+      <HintPath>..\packages\Xbim.Tessellator.6.0.521\lib\netstandard2.0\Xbim.Tessellator.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ArchimidToolsReal.cs" />
+    <Compile Include="Tabs\ArchimidIFCTab\Command.cs" />
+    <Compile Include="Tabs\ArchimidIFCTab\Tab.cs" />
+    <Compile Include="Tabs\ArchimidLandscapeTab\Command.cs" />
+    <Compile Include="Tabs\ArchimidLandscapeTab\Tab.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Audit\Cad Finder.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Audit\ClearAllGroups.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Audit\ExternalEventHandler.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Audit\UnusedViews.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\AutoDim\AutoDimElemFace.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\AutoDim\AutoDimElemOvrAll.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\AutoDim\AutoDimWallFace.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\CADFinder\CadFinder.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Checking\SpyGroupsCommand.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Checking\SpyUntagged.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\BeamFinishCommand.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\ListPostableCommands.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\DLLTool\ReloadDLL.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\IFCTOOLS\ExternalEvent Handler.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\IFCTOOLS\IfcReader.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\IFCTOOLS\MappingStore.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\IFCTOOLS\IfcLoader.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\IFCTOOLS\IfcElementInfo.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\IFCTOOLS\IfcMappingItem.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\IFCTOOLS\OpenIfcMappingWindow .cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Ribbon\RibbonSetupSpyGroups.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Convert\ConvertSatFamily.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Convert\ConvertSatInplace.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Convert\ReplaceInplace.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Convert\ConvertInplaceToFamilyDebug.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Convert\FamilyCategory.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Checking\Spy Model in-place.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Checking\SpyCategory.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\EnviromentCreator\ModelLineCreator.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\EnviromentCreator\CurbsCreator.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\EnviromentCreator\WallsCreator.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\EnviromentModifier\FloorModifier.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\LifeHacks\MatchParameters.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\LifeHacks\FamilyElementNaming.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Mass\RebarForWall.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Mass\LOG400Wall.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Rooms\AutoFillRoomFinishesCommand.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Rooms\BoolToVisibilityConverter.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Rooms\StringNullOrEmptyToVisibilityConverter.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Rooms\RoomSelectionData.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Rooms\RoomUtils.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Commands\Rooms\SelectActiveLinkedRoomElementsCommand.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\Handler\SpyGroupsFinishCommand.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\WPF\SpyGroupWindow.xaml.cs">
+      <DependentUpon>SpyGroupWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tabs\ArchimidRevisorTab\Tab.cs" />
+    <Compile Include="Tabs\ArchimidRevisorTab\WPF\Spy Model in-place.xaml.cs">
+      <DependentUpon>Spy Model in-place.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tabs\ArchimidRevisorTab\WPF\SpyCategory.xaml.cs">
+      <DependentUpon>SpyCategory.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tabs\ArchimidRevisorTab\WPF\SpyUntaggedWindow.xaml.cs">
+      <DependentUpon>SpyUntaggedWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tabs\ArchimidRevisorTab\WPF\UnusedViewsWindow.xaml.cs">
+      <DependentUpon>UnusedViewsWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tabs\ArchimidRevisorTab\WPF\AutoFillWindow.xaml.cs">
+      <DependentUpon>AutoFillWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tabs\ArchimidRevisorTab\WPF\RoomSelectionWindow.xaml.cs">
+      <DependentUpon>RoomSelectionWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tabs\ArchimidRevisorTab\WPF\IfcMappingWindow\MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tabs\ArchimidRevisorTab\WPF\IfcMappingWindow\MappingEditorWindow.xaml.cs">
+      <DependentUpon>MappingEditorWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tabs\ArchimidRevisorTab\WPF\CadFinderWindow.xaml.cs">
+      <DependentUpon>CadFinderWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="TestCommands\ExternalCommand.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Tabs\ArchimidRevisorTab\Icon\spy_commands.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Tabs\ArchimidRevisorTab\Icon\change_category.png" />
+    <EmbeddedResource Include="Tabs\ArchimidRevisorTab\Icon\convert_inplace.png" />
+    <EmbeddedResource Include="Tabs\ArchimidRevisorTab\Icon\spy_inplace.png" />
+    <EmbeddedResource Include="Tabs\ArchimidRevisorTab\Icon\spy_category.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Tabs\ArchimidRevisorTab\WinForms\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Include="Tabs\ArchimidRevisorTab\WPF\SpyGroupWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Tabs\ArchimidRevisorTab\WPF\Spy Model in-place.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Tabs\ArchimidRevisorTab\WPF\SpyCategory.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Tabs\ArchimidRevisorTab\WPF\SpyUntaggedWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Tabs\ArchimidRevisorTab\WPF\UnusedViewsWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Tabs\ArchimidRevisorTab\WPF\AutoFillWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Tabs\ArchimidRevisorTab\WPF\RoomSelectionWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Tabs\ArchimidRevisorTab\WPF\IfcMappingWindow\MainWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Tabs\ArchimidRevisorTab\WPF\IfcMappingWindow\MappingEditorWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Tabs\ArchimidRevisorTab\WPF\CadFinderWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Tabs\ArchimidRevisorTab\Icon\spy_groups.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Tabs\ArchimidRevisorTab\Icon\replace_inplace.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="FodyWeavers.xml" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\packages\Fody.6.9.3\build\Fody.targets" Condition="Exists('..\packages\Fody.6.9.3\build\Fody.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Fody.6.9.3\build\Fody.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Fody.6.9.3\build\Fody.targets'))" />
+    <Error Condition="!Exists('..\packages\Costura.Fody.6.0.0\build\Costura.Fody.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Costura.Fody.6.0.0\build\Costura.Fody.props'))" />
+    <Error Condition="!Exists('..\packages\Costura.Fody.6.0.0\build\Costura.Fody.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Costura.Fody.6.0.0\build\Costura.Fody.targets'))" />
+  </Target>
+  <Import Project="..\packages\Costura.Fody.6.0.0\build\Costura.Fody.targets" Condition="Exists('..\packages\Costura.Fody.6.0.0\build\Costura.Fody.targets')" />
+</Project>

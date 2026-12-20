@@ -1,0 +1,61 @@
+﻿<Window x:Class="ArchimidTools.AutoFillWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Auto Fill Room Finishes" Height="500" Width="650"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Search & Param choice -->
+            <RowDefinition Height="*"/>
+            <!-- Room list -->
+            <RowDefinition Height="Auto"/>
+            <!-- Fill button -->
+        </Grid.RowDefinitions>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="17*"/>
+            <ColumnDefinition Width="4*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Search + Parameter Choice -->
+        <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="Search: " VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBox x:Name="SearchBox" Width="220" TextChanged="SearchBox_TextChanged"/>
+
+            <TextBlock Text="   Parameter: " VerticalAlignment="Center" Margin="10,0,6,0"/>
+            <ComboBox x:Name="ParamChoice" Width="140" SelectedIndex="0">
+                <ComboBoxItem Content="Type Mark"/>
+                <ComboBoxItem Content="Description"/>
+            </ComboBox>
+        </StackPanel>
+
+        <!-- Rooms Grid -->
+        <DataGrid x:Name="RoomsGrid"
+                  Grid.Row="1" Grid.Column="0"
+                  AutoGenerateColumns="False"
+                  SelectionMode="Single"
+                  CanUserAddRows="False"
+                  IsReadOnly="True"
+                  Margin="0,0,8,0">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Room Name" Binding="{Binding Name}" Width="2*"/>
+                <DataGridTextColumn Header="Room Number" Binding="{Binding Number}" Width="*"/>
+                <DataGridTextColumn Header="Area (m²)" Binding="{Binding Area}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Categories -->
+        <StackPanel Grid.Row="1" Grid.Column="1" VerticalAlignment="Top" Height="81">
+            <TextBlock Text="Select Finishes:" FontWeight="Bold" Margin="0,0,0,8"/>
+            <CheckBox x:Name="WallChk" Content="Walls" IsChecked="True" Margin="0,2"/>
+            <CheckBox x:Name="FloorChk" Content="Floors" IsChecked="True" Margin="0,2"/>
+            <CheckBox x:Name="CeilingChk" Content="Ceilings" IsChecked="True" Margin="0,2"/>
+        </StackPanel>
+
+        <!-- Fill Button -->
+        <Button x:Name="FillBtn" Content="Fill Finishes"
+                Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0"
+                Click="FillBtn_Click"/>
+    </Grid>
+</Window>

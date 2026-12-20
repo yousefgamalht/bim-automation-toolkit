@@ -1,0 +1,33 @@
+﻿<Window x:Class="ArchimidTools.UnusedViewsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Unused Views" Height="511" Width="600"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel Margin="10">
+
+        <!-- Views Grid -->
+        <DataGrid x:Name="ViewsDataGrid"
+                  AutoGenerateColumns="False"
+                  ItemsSource="{Binding ViewsList}"
+                  DockPanel.Dock="Top"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  SelectionMode="Single"
+                  HeadersVisibility="Column"
+                  IsReadOnly="False" Height="362">
+            <DataGrid.Columns>
+                <DataGridCheckBoxColumn Binding="{Binding IsChecked}" Width="40"/>
+                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="150"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        <StackPanel DockPanel.Dock="Bottom" Height="100" Width="399" Orientation="Horizontal" VerticalAlignment="Bottom">
+            <Button Content="Check All" Width="90" Margin="5" Click="CheckAll_Click" Height="47"/>
+            <Button Content="Check None" Width="90" Margin="5" Click="CheckNone_Click" Height="47"/>
+            <Button Content="Delete" Width="90" Margin="5" Click="Delete_Click" Height="47"/>
+            <Button Content="Close" Width="90" Margin="5" Click="Close_Click" Height="47"/>
+        </StackPanel>
+
+        <!-- Buttons -->
+    </DockPanel>
+</Window>
